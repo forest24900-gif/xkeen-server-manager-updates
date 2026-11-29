@@ -18,7 +18,6 @@ jobs:
           archive=XKeen-Server-Manager-v0.1.2-task.23.tar.gz
           checksum=b63cf60f08280ce3290345f6ca0449ccef48057f3c154ccc351087a18f06b309
           cd release-input
-          curl -fsSLo "$archive" "https://raw.githubusercontent.com/forest24900-gif/xkeen-server-manager/6b0cbdff77f61c1bb58f3c1618443e9d532f804e/artifacts/task-023/$archive"
           echo "$checksum  $archive" > "$archive.sha256"
           sha256sum -c "$archive.sha256"
           cp manifest-test.json "$RUNNER_TEMP/manifest-test.json"
