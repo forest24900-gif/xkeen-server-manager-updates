@@ -1,0 +1,36 @@
+name: Publish signed TASK-023 Test update
+on:
+  push:
+    branches: [publish/task-023]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify, publish prerelease, and update Test manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          tag=v0.1.2-task.23
+          archive=XKeen-Server-Manager-v0.1.2-task.23.tar.gz
+          checksum=b63cf60f08280ce3290345f6ca0449ccef48057f3c154ccc351087a18f06b309
+          cd release-input
+          curl -fsSLo "$archive" "https://raw.githubusercontent.com/forest24900-gif/xkeen-server-manager/6b0cbdff77f61c1bb58f3c1618443e9d532f804e/artifacts/task-023/$archive"
+          echo "$checksum  $archive" > "$archive.sha256"
+          sha256sum -c "$archive.sha256"
+          cp manifest-test.json "$RUNNER_TEMP/manifest-test.json"
+          gh release create "$tag" --target 05fcd9304ca9b14dafbc163d786345085585ceeb --draft --prerelease --title "$tag — Test" --notes "Подписанное обновление TASK-023 для KN-1010." "$archive" "$archive.sha256" manifest-test.json
+          gh release edit "$tag" --draft=false --prerelease --latest=false
+          mkdir verify
+          gh release download "$tag" --dir verify
+          (cd verify && sha256sum -c "../$archive.sha256" && cmp manifest-test.json ../manifest-test.json)
+          cd ..
+          git fetch origin main
+          git switch --detach FETCH_HEAD
+          cp "$RUNNER_TEMP/manifest-test.json" manifest-test.json
+          git add manifest-test.json
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -m 'Publish signed Test manifest v0.1.2-task.23'
+          git push origin HEAD:main
