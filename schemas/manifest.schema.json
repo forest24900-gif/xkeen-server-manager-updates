@@ -14,7 +14,8 @@
     "release_url",
     "minimum_updater_version",
     "compatibility",
-    "packages"
+    "packages",
+    "signature"
   ],
   "properties": {
     "$schema": {
@@ -27,32 +28,55 @@
       "const": "xkeen-server-manager"
     },
     "channel": {
-      "enum": ["stable"]
+      "enum": [
+        "stable",
+        "test"
+      ]
     },
     "status": {
-      "enum": ["empty", "published"]
+      "enum": [
+        "empty",
+        "published"
+      ]
     },
     "version": {
-      "type": ["string", "null"],
-      "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+$"
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+(?:-[0-9A-Za-z.-]+)?$"
     },
     "published_at": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "format": "date-time"
     },
     "release_url": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "format": "uri",
       "pattern": "^https://github\\.com/forest24900-gif/xkeen-server-manager-updates/releases/tag/"
     },
     "minimum_updater_version": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+$"
     },
     "compatibility": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["platform", "models", "keenetic_os", "python"],
+      "required": [
+        "platform",
+        "models",
+        "keenetic_os",
+        "python"
+      ],
       "properties": {
         "platform": {
           "const": "keenetic"
@@ -78,36 +102,69 @@
       "items": {
         "$ref": "#/$defs/package"
       }
+    },
+    "signature": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/signature"
+        }
+      ]
     }
   },
   "$defs": {
     "versionRange": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["min", "max"],
+      "required": [
+        "min",
+        "max"
+      ],
       "properties": {
         "min": {
-          "type": ["string", "null"]
+          "type": [
+            "string",
+            "null"
+          ]
         },
         "max": {
-          "type": ["string", "null"]
+          "type": [
+            "string",
+            "null"
+          ]
         }
       }
     },
     "package": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "component", "format", "url", "sha256", "size_bytes"],
+      "required": [
+        "name",
+        "component",
+        "format",
+        "url",
+        "sha256",
+        "size_bytes"
+      ],
       "properties": {
         "name": {
           "type": "string",
           "minLength": 1
         },
         "component": {
-          "enum": ["panel", "updater", "full"]
+          "enum": [
+            "panel",
+            "updater",
+            "full"
+          ]
         },
         "format": {
-          "enum": ["tar.gz", "zip"]
+          "enum": [
+            "tar.gz",
+            "zip"
+          ]
         },
         "url": {
           "type": "string",
@@ -123,6 +180,28 @@
           "minimum": 1
         }
       }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "key_id",
+        "value"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "Ed25519"
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+        }
+      }
     }
   },
   "allOf": [
@@ -133,7 +212,9 @@
             "const": "empty"
           }
         },
-        "required": ["status"]
+        "required": [
+          "status"
+        ]
       },
       "then": {
         "properties": {
@@ -151,6 +232,9 @@
           },
           "packages": {
             "maxItems": 0
+          },
+          "signature": {
+            "type": "null"
           }
         }
       }
@@ -162,7 +246,9 @@
             "const": "published"
           }
         },
-        "required": ["status"]
+        "required": [
+          "status"
+        ]
       },
       "then": {
         "properties": {
@@ -180,6 +266,9 @@
           },
           "packages": {
             "minItems": 1
+          },
+          "signature": {
+            "$ref": "#/$defs/signature"
           }
         }
       }
