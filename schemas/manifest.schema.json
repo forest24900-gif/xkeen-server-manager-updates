@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/forest24900-gif/xkeen-server-manager-updates/main/schemas/manifest.schema.json",
+  "title": "XKeen Server Manager update manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "product",
+    "channel",
+    "status",
+    "version",
+    "published_at",
+    "release_url",
+    "minimum_updater_version",
+    "compatibility",
+    "packages"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "product": {
+      "const": "xkeen-server-manager"
+    },
+    "channel": {
+      "enum": ["stable"]
+    },
+    "status": {
+      "enum": ["empty", "published"]
+    },
+    "version": {
+      "type": ["string", "null"],
+      "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "published_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "release_url": {
+      "type": ["string", "null"],
+      "format": "uri",
+      "pattern": "^https://github\\.com/forest24900-gif/xkeen-server-manager-updates/releases/tag/"
+    },
+    "minimum_updater_version": {
+      "type": ["string", "null"],
+      "pattern": "^v?[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "compatibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platform", "models", "keenetic_os", "python"],
+      "properties": {
+        "platform": {
+          "const": "keenetic"
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "keenetic_os": {
+          "$ref": "#/$defs/versionRange"
+        },
+        "python": {
+          "$ref": "#/$defs/versionRange"
+        }
+      }
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/package"
+      }
+    }
+  },
+  "$defs": {
+    "versionRange": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min", "max"],
+      "properties": {
+        "min": {
+          "type": ["string", "null"]
+        },
+        "max": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "component", "format", "url", "sha256", "size_bytes"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "component": {
+          "enum": ["panel", "updater", "full"]
+        },
+        "format": {
+          "enum": ["tar.gz", "zip"]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://github\\.com/forest24900-gif/xkeen-server-manager-updates/releases/download/"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "empty"
+          }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "version": {
+            "type": "null"
+          },
+          "published_at": {
+            "type": "null"
+          },
+          "release_url": {
+            "type": "null"
+          },
+          "minimum_updater_version": {
+            "type": "null"
+          },
+          "packages": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "published"
+          }
+        },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "published_at": {
+            "type": "string"
+          },
+          "release_url": {
+            "type": "string"
+          },
+          "minimum_updater_version": {
+            "type": "string"
+          },
+          "packages": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}
