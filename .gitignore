@@ -1,0 +1,25 @@
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Temporary and build output
+*.tmp
+*.part
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+
+# Release archives are uploaded to GitHub Releases, not committed here
+*.tar.gz
+*.zip
