@@ -1,0 +1,25 @@
+{
+  "$schema": "./schemas/manifest.schema.json",
+  "schema_version": 1,
+  "product": "xkeen-server-manager",
+  "channel": "test",
+  "status": "empty",
+  "version": null,
+  "published_at": null,
+  "release_url": null,
+  "minimum_updater_version": null,
+  "compatibility": {
+    "platform": "keenetic",
+    "models": [],
+    "keenetic_os": {
+      "min": null,
+      "max": null
+    },
+    "python": {
+      "min": null,
+      "max": null
+    }
+  },
+  "packages": [],
+  "signature": null
+}
