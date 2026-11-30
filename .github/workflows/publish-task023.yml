@@ -97,7 +97,7 @@ jobs:
             name: process.env.ARCHIVE,
             component: "panel",
             format: "tar.gz",
-            url: `${releaseUrl}/download/${process.env.ARCHIVE}`,
+            url: `https://github.com/forest24900-gif/xkeen-server-manager-updates/releases/download/${process.env.VERSION}/${process.env.ARCHIVE}`,
             sha256: process.env.SHA256,
             size_bytes: Number(process.env.SIZE_BYTES)
           }];
