@@ -4,9 +4,9 @@
   "product": "xkeen-server-manager",
   "channel": "test",
   "status": "published",
-  "version": "v0.1.7-task.26",
-  "published_at": "2026-11-30T10:40:46Z",
-  "release_url": "https://github.com/forest24900-gif/xkeen-server-manager-updates/releases/tag/v0.1.7-task.26",
+  "version": "v0.1.8-task.27",
+  "published_at": "2026-11-30T14:17:44Z",
+  "release_url": "https://github.com/forest24900-gif/xkeen-server-manager-updates/releases/tag/v0.1.8-task.27",
   "minimum_updater_version": "0.1.0",
   "compatibility": {
     "platform": "keenetic",
@@ -24,17 +24,17 @@
   },
   "packages": [
     {
-      "name": "XKeen-Server-Manager-v0.1.7-task.26.tar.gz",
+      "name": "XKeen-Server-Manager-v0.1.8-task.27.tar.gz",
       "component": "panel",
       "format": "tar.gz",
-      "url": "https://github.com/forest24900-gif/xkeen-server-manager-updates/releases/download/v0.1.7-task.26/XKeen-Server-Manager-v0.1.7-task.26.tar.gz",
-      "sha256": "10c7caff9b9ba0cb73c110188b100e644f67ca2afe531f04160d75bd0dbb7120",
-      "size_bytes": 162024
+      "url": "https://github.com/forest24900-gif/xkeen-server-manager-updates/releases/download/v0.1.8-task.27/XKeen-Server-Manager-v0.1.8-task.27.tar.gz",
+      "sha256": "bedb51487a0e7b8238e324ffa8bb4bb94d485c5cc9e6a127a9fe0d29b07c1ead",
+      "size_bytes": 165800
     }
   ],
   "signature": {
     "algorithm": "Ed25519",
     "key_id": "owner",
-    "value": "aJK1GXvBwFJEd5bdk1/L2p3GDHOm3hCpaRv69d3fDZHpA0niFzIu9IOsthF0GrEKClvo1Bxx9IfRyCByKdI4DQ=="
+    "value": "2B3egKZO6ltRiQ9Krh5c3nv6fs20mR7KxicJ6uoSP/cUeO9kSlBpDaxsC3Q8aaBodcK/NlOiNtEM7AqKByBTAA=="
   }
 }
