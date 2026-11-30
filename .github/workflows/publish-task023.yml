@@ -37,12 +37,13 @@ jobs:
             throw new Error("Release approval is invalid or not from the trusted owner.");
           }
           const mode = approval.mode === undefined ? "publish" : approval.mode;
-          if (!["publish", "draft"].includes(mode)) throw new Error("Invalid release mode.");
+          if (!["publish", "draft", "promote"].includes(mode)) throw new Error("Invalid release mode.");
           const archive = `XKeen-Server-Manager-${approval.version}.tar.gz`;
           fs.appendFileSync(process.env.GITHUB_OUTPUT,
             `mode=${mode}\nversion=${approval.version}\nsource_commit=${approval.source_commit}\nsha256=${approval.sha256}\nsize_bytes=${approval.size_bytes}\nnotes_sha256=${approval.notes_sha256}\narchive=${archive}\n`);
           NODE
       - name: Verify the staged approved archive
+        if: steps.input.outputs.mode != 'promote'
         env:
           VERSION: ${{ steps.input.outputs.version }}
           SOURCE_COMMIT: ${{ steps.input.outputs.source_commit }}
@@ -60,6 +61,7 @@ jobs:
           printf '%s  %s\n' "$EXPECTED_SHA256" "$RUNNER_TEMP/$ARCHIVE" | sha256sum --check --status
           printf '%s  %s\n' "$EXPECTED_SHA256" "$ARCHIVE" > "$RUNNER_TEMP/$ARCHIVE.sha256"
       - name: Sign Test manifest and verify trust root
+        if: steps.input.outputs.mode != 'promote'
         env:
           RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
           EXPECTED_PUBLIC_KEY_HEX: 435427ab4ad42b0a1aca41ec151f607af2184b00551965800217d2c1158949e8
@@ -125,6 +127,7 @@ jobs:
           fs.writeFileSync(process.env.RUNNER_TEMP + "/owner-public-key.bin", publicRaw, {mode: 0o600});
           NODE
       - name: Create and verify release
+        if: steps.input.outputs.mode != 'promote'
         env:
           MODE: ${{ steps.input.outputs.mode }}
           GH_TOKEN: ${{ github.token }}
@@ -151,8 +154,60 @@ jobs:
           cmp "$RUNNER_TEMP/$ARCHIVE" "$RUNNER_TEMP/release-check/$ARCHIVE"
           cmp "$RUNNER_TEMP/$ARCHIVE.sha256" "$RUNNER_TEMP/release-check/$ARCHIVE.sha256"
           (cd "$RUNNER_TEMP/release-check" && sha256sum --check "$ARCHIVE.sha256")
+      - name: Verify and publish the existing signed draft
+        if: steps.input.outputs.mode == 'promote'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.input.outputs.version }}
+          SHA256: ${{ steps.input.outputs.sha256 }}
+          SIZE_BYTES: ${{ steps.input.outputs.size_bytes }}
+          ARCHIVE: ${{ steps.input.outputs.archive }}
+          NOTES_SHA256: ${{ steps.input.outputs.notes_sha256 }}
+        run: |
+          set -euo pipefail
+          gh release view "$VERSION" --json isDraft,isPrerelease,tagName > "$RUNNER_TEMP/release-state.json"
+          node -e 'const r=require(process.argv[1]); if (!r.isDraft || !r.isPrerelease || r.tagName !== process.env.VERSION) process.exit(1)' "$RUNNER_TEMP/release-state.json"
+          mkdir "$RUNNER_TEMP/promote"
+          gh release download "$VERSION" --dir "$RUNNER_TEMP/promote"
+          node <<'NODE'
+          const fs = require("node:fs"), crypto = require("node:crypto");
+          const dir = process.env.RUNNER_TEMP + "/promote/";
+          const raw = Buffer.from("435427ab4ad42b0a1aca41ec151f607af2184b00551965800217d2c1158949e8", "hex");
+          const key = crypto.createPublicKey({key: Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), raw]), format:"der", type:"spki"});
+          function canonical(value) {
+            if (Array.isArray(value)) return "[" + value.map(canonical).join(",") + "]";
+            if (value && typeof value === "object") return "{" + Object.keys(value).sort().map(k => JSON.stringify(k) + ":" + canonical(value[k])).join(",") + "}";
+            return JSON.stringify(value);
+          }
+          function check(name) {
+            const object = JSON.parse(fs.readFileSync(dir + name, "utf8"));
+            const signature = object.signature;
+            delete object.signature;
+            if (!signature || signature.algorithm !== "Ed25519" || signature.key_id !== "owner" ||
+                !crypto.verify(null, Buffer.from(canonical(object)), key, Buffer.from(signature.value, "base64")))
+              throw new Error("invalid signature");
+            return object;
+          }
+          const m = check("manifest-test.json"), n = check("release-notes.json");
+          const archive = fs.readFileSync(dir + process.env.ARCHIVE);
+          const hash = crypto.createHash("sha256").update(archive).digest("hex");
+          const pkg = m.packages && m.packages[0];
+          const notesHash = crypto.createHash("sha256").update(n.notes, "utf8").digest("hex");
+          if (m.version !== process.env.VERSION || n.version !== process.env.VERSION ||
+              m.channel !== "test" || n.channel !== "test" || m.status !== "published" ||
+              m.minimum_updater_version !== "0.2.0" || m.packages.length !== 1 ||
+              pkg.name !== process.env.ARCHIVE || pkg.sha256 !== hash || n.package_sha256 !== hash ||
+              m.release_url !== `https://github.com/forest24900-gif/xkeen-server-manager-updates/releases/tag/${process.env.VERSION}` ||
+              pkg.url !== `https://github.com/forest24900-gif/xkeen-server-manager-updates/releases/download/${process.env.VERSION}/${process.env.ARCHIVE}` ||
+              hash !== process.env.SHA256 || archive.length !== Number(process.env.SIZE_BYTES) ||
+              pkg.size_bytes !== archive.length || notesHash !== process.env.NOTES_SHA256)
+            throw new Error("draft content does not match approval");
+          fs.copyFileSync(dir + "manifest-test.json", process.env.RUNNER_TEMP + "/manifest-test.json");
+          NODE
+          (cd "$RUNNER_TEMP/promote" && sha256sum --check "$ARCHIVE.sha256")
+          gh release edit "$VERSION" --draft=false --prerelease --latest=false
       - name: Update only the Test manifest on the update-channel main branch
-        if: steps.input.outputs.mode == 'publish'
+        if: steps.input.outputs.mode == 'publish' || steps.input.outputs.mode == 'promote'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
