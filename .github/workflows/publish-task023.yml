@@ -32,12 +32,13 @@ jobs:
               !/^v\d+\.\d+\.\d+-[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*$/.test(approval.version) ||
               !/^[a-f0-9]{40}$/.test(approval.source_commit) ||
               !/^[a-f0-9]{64}$/.test(approval.sha256) ||
+              !/^[a-f0-9]{64}$/.test(approval.notes_sha256) ||
               !Number.isSafeInteger(approval.size_bytes) || approval.size_bytes < 1 || approval.size_bytes > 8388608) {
             throw new Error("Release approval is invalid or not from the trusted owner.");
           }
           const archive = `XKeen-Server-Manager-${approval.version}.tar.gz`;
           fs.appendFileSync(process.env.GITHUB_OUTPUT,
-            `version=${approval.version}\nsource_commit=${approval.source_commit}\nsha256=${approval.sha256}\nsize_bytes=${approval.size_bytes}\narchive=${archive}\n`);
+            `version=${approval.version}\nsource_commit=${approval.source_commit}\nsha256=${approval.sha256}\nsize_bytes=${approval.size_bytes}\nnotes_sha256=${approval.notes_sha256}\narchive=${archive}\n`);
           NODE
       - name: Verify the staged approved archive
         env:
@@ -46,9 +47,12 @@ jobs:
           EXPECTED_SHA256: ${{ steps.input.outputs.sha256 }}
           EXPECTED_SIZE: ${{ steps.input.outputs.size_bytes }}
           ARCHIVE: ${{ steps.input.outputs.archive }}
+          NOTES_SHA256: ${{ steps.input.outputs.notes_sha256 }}
         run: |
           set -euo pipefail
           cp "release-input/$ARCHIVE" "$RUNNER_TEMP/$ARCHIVE"
+          cp "release-input/release-notes-ru.md" "$RUNNER_TEMP/release-notes-ru.md"
+          printf '%s  %s\n' "$NOTES_SHA256" "$RUNNER_TEMP/release-notes-ru.md" | sha256sum --check --status
           actual_size=$(wc -c < "$RUNNER_TEMP/$ARCHIVE" | tr -d ' ')
           test "$actual_size" = "$EXPECTED_SIZE"
           printf '%s  %s\n' "$EXPECTED_SHA256" "$RUNNER_TEMP/$ARCHIVE" | sha256sum --check --status
@@ -105,6 +109,16 @@ jobs:
           const signature = crypto.sign(null, payload, privateKey);
           if (!crypto.verify(null, payload, crypto.createPublicKey(privateKey), signature)) fail();
           manifest.signature = {algorithm: "Ed25519", key_id: "owner", value: signature.toString("base64")};
+          const notes = fs.readFileSync(process.env.RUNNER_TEMP + "/release-notes-ru.md", "utf8");
+          if (!notes || notes.length > 4000 || !notes.includes(process.env.VERSION) ||
+              !["Новые функции", "Исправления", "Улучшения", "Известные ограничения"].every(x => notes.includes(x)))
+            throw new Error("Russian release notes are incomplete.");
+          const note = {version: process.env.VERSION, channel: "test", package_sha256: process.env.SHA256, notes};
+          const notePayload = Buffer.from(canonical(note), "utf8");
+          const noteSignature = crypto.sign(null, notePayload, privateKey);
+          if (!crypto.verify(null, notePayload, crypto.createPublicKey(privateKey), noteSignature)) fail();
+          note.signature = {algorithm: "Ed25519", key_id: "owner", value: noteSignature.toString("base64")};
+          fs.writeFileSync(process.env.RUNNER_TEMP + "/release-notes.json", JSON.stringify(note) + "\n", {mode: 0o600});
           fs.writeFileSync(process.env.RUNNER_TEMP + "/manifest-test.json", JSON.stringify(manifest, null, 2) + "\n", {mode: 0o600});
           fs.writeFileSync(process.env.RUNNER_TEMP + "/owner-public-key.bin", publicRaw, {mode: 0o600});
           NODE
@@ -122,11 +136,12 @@ jobs:
           gh release create "$VERSION" \
             --target "${GITHUB_SHA}" --draft --prerelease --latest=false \
             --title "$VERSION — Test" \
-            --notes "Подписанное обновление XKeen Server Manager для канала Test." \
-            "$RUNNER_TEMP/$ARCHIVE" "$RUNNER_TEMP/$ARCHIVE.sha256" "$RUNNER_TEMP/manifest-test.json"
+            --notes-file "$RUNNER_TEMP/release-notes-ru.md" \
+            "$RUNNER_TEMP/$ARCHIVE" "$RUNNER_TEMP/$ARCHIVE.sha256" "$RUNNER_TEMP/manifest-test.json" "$RUNNER_TEMP/release-notes.json"
           gh release edit "$VERSION" --draft=false --prerelease --latest=false
           mkdir "$RUNNER_TEMP/release-check"
           gh release download "$VERSION" --dir "$RUNNER_TEMP/release-check"
+          cmp "$RUNNER_TEMP/release-notes.json" "$RUNNER_TEMP/release-check/release-notes.json"
           cmp "$RUNNER_TEMP/manifest-test.json" "$RUNNER_TEMP/release-check/manifest-test.json"
           cmp "$RUNNER_TEMP/$ARCHIVE" "$RUNNER_TEMP/release-check/$ARCHIVE"
           cmp "$RUNNER_TEMP/$ARCHIVE.sha256" "$RUNNER_TEMP/release-check/$ARCHIVE.sha256"
@@ -162,17 +177,3 @@ jobs:
           done
           GH_TOKEN="$GH_TOKEN" gh release view "${{ steps.input.outputs.version }}" \
             --json isDraft,isPrerelease,assets,url >/dev/null
-      - name: Remove obsolete defective Test release after v1.3 is available
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          new_version="${{ steps.input.outputs.version }}"
-          if [ "$new_version" = "v0.1.3-task.23" ] && gh release view v0.1.2-task.23 >/dev/null 2>&1; then
-            gh release delete v0.1.2-task.23 --yes --cleanup-tag
-            if gh release view v0.1.2-task.23 >/dev/null 2>&1; then
-              echo "Obsolete release still exists."
-              exit 1
-            fi
-          fi
-          gh release view "$new_version" --json isDraft,isPrerelease,assets,url >/dev/null
