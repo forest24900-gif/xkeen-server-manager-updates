@@ -48,8 +48,12 @@ jobs:
           ARCHIVE: ${{ steps.input.outputs.archive }}
         run: |
           set -euo pipefail
-          url="https://raw.githubusercontent.com/forest24900-gif/xkeen-server-manager/$SOURCE_COMMIT/dist/task-023/$ARCHIVE"
-          curl --fail --silent --show-error --location --retry 2 --max-time 120 "$url" -o "$RUNNER_TEMP/$ARCHIVE"
+          source="$RUNNER_TEMP/source-repo"
+          git init -q "$source"
+          git -C "$source" remote add origin https://github.com/forest24900-gif/xkeen-server-manager.git
+          git -C "$source" fetch --depth=1 origin "$SOURCE_COMMIT"
+          git -C "$source" checkout --detach FETCH_HEAD
+          cp "$source/dist/task-023/$ARCHIVE" "$RUNNER_TEMP/$ARCHIVE"
           actual_size=$(wc -c < "$RUNNER_TEMP/$ARCHIVE" | tr -d ' ')
           test "$actual_size" = "$EXPECTED_SIZE"
           printf '%s  %s\n' "$EXPECTED_SHA256" "$RUNNER_TEMP/$ARCHIVE" | sha256sum --check --status
