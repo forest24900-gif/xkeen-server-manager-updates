@@ -36,9 +36,11 @@ jobs:
               !Number.isSafeInteger(approval.size_bytes) || approval.size_bytes < 1 || approval.size_bytes > 8388608) {
             throw new Error("Release approval is invalid or not from the trusted owner.");
           }
+          const mode = approval.mode === undefined ? "publish" : approval.mode;
+          if (!["publish", "draft"].includes(mode)) throw new Error("Invalid release mode.");
           const archive = `XKeen-Server-Manager-${approval.version}.tar.gz`;
           fs.appendFileSync(process.env.GITHUB_OUTPUT,
-            `version=${approval.version}\nsource_commit=${approval.source_commit}\nsha256=${approval.sha256}\nsize_bytes=${approval.size_bytes}\nnotes_sha256=${approval.notes_sha256}\narchive=${archive}\n`);
+            `mode=${mode}\nversion=${approval.version}\nsource_commit=${approval.source_commit}\nsha256=${approval.sha256}\nsize_bytes=${approval.size_bytes}\nnotes_sha256=${approval.notes_sha256}\narchive=${archive}\n`);
           NODE
       - name: Verify the staged approved archive
         env:
@@ -122,8 +124,9 @@ jobs:
           fs.writeFileSync(process.env.RUNNER_TEMP + "/manifest-test.json", JSON.stringify(manifest, null, 2) + "\n", {mode: 0o600});
           fs.writeFileSync(process.env.RUNNER_TEMP + "/owner-public-key.bin", publicRaw, {mode: 0o600});
           NODE
-      - name: Publish and verify the Test release
+      - name: Create and verify release
         env:
+          MODE: ${{ steps.input.outputs.mode }}
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.input.outputs.version }}
           ARCHIVE: ${{ steps.input.outputs.archive }}
@@ -138,7 +141,9 @@ jobs:
             --title "$VERSION — Test" \
             --notes-file "$RUNNER_TEMP/release-notes-ru.md" \
             "$RUNNER_TEMP/$ARCHIVE" "$RUNNER_TEMP/$ARCHIVE.sha256" "$RUNNER_TEMP/manifest-test.json" "$RUNNER_TEMP/release-notes.json"
-          gh release edit "$VERSION" --draft=false --prerelease --latest=false
+          if [ "$MODE" = "publish" ]; then
+            gh release edit "$VERSION" --draft=false --prerelease --latest=false
+          fi
           mkdir "$RUNNER_TEMP/release-check"
           gh release download "$VERSION" --dir "$RUNNER_TEMP/release-check"
           cmp "$RUNNER_TEMP/release-notes.json" "$RUNNER_TEMP/release-check/release-notes.json"
@@ -147,6 +152,7 @@ jobs:
           cmp "$RUNNER_TEMP/$ARCHIVE.sha256" "$RUNNER_TEMP/release-check/$ARCHIVE.sha256"
           (cd "$RUNNER_TEMP/release-check" && sha256sum --check "$ARCHIVE.sha256")
       - name: Update only the Test manifest on the update-channel main branch
+        if: steps.input.outputs.mode == 'publish'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
