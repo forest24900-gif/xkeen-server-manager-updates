@@ -39,7 +39,7 @@ jobs:
           fs.appendFileSync(process.env.GITHUB_OUTPUT,
             `version=${approval.version}\nsource_commit=${approval.source_commit}\nsha256=${approval.sha256}\nsize_bytes=${approval.size_bytes}\narchive=${archive}\n`);
           NODE
-      - name: Download and verify the approved archive
+      - name: Verify the staged approved archive
         env:
           VERSION: ${{ steps.input.outputs.version }}
           SOURCE_COMMIT: ${{ steps.input.outputs.source_commit }}
@@ -48,12 +48,7 @@ jobs:
           ARCHIVE: ${{ steps.input.outputs.archive }}
         run: |
           set -euo pipefail
-          source="$RUNNER_TEMP/source-repo"
-          git init -q "$source"
-          git -C "$source" remote add origin https://github.com/forest24900-gif/xkeen-server-manager.git
-          git -C "$source" fetch --depth=1 origin "$SOURCE_COMMIT"
-          git -C "$source" checkout --detach FETCH_HEAD
-          cp "$source/dist/task-023/$ARCHIVE" "$RUNNER_TEMP/$ARCHIVE"
+          cp "release-input/$ARCHIVE" "$RUNNER_TEMP/$ARCHIVE"
           actual_size=$(wc -c < "$RUNNER_TEMP/$ARCHIVE" | tr -d ' ')
           test "$actual_size" = "$EXPECTED_SIZE"
           printf '%s  %s\n' "$EXPECTED_SHA256" "$RUNNER_TEMP/$ARCHIVE" | sha256sum --check --status
