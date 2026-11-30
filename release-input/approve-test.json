@@ -4,5 +4,6 @@
   "version": "v0.1.3-task.23",
   "source_commit": "3bdc21b5f023f5923bfe614c44d500806844888e",
   "sha256": "658ed1665f5441e876b956e9eee72aecaa18890686fc24a1588ab6274962bb89",
-  "size_bytes": 127618
+  "size_bytes": 127618,
+  "approval_id": "v013task23-retry1"
 }
