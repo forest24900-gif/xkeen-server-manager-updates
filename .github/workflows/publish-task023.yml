@@ -168,10 +168,11 @@ jobs:
         run: |
           set -euo pipefail
           new_version="${{ steps.input.outputs.version }}"
-          test "$new_version" = "v0.1.3-task.23"
-          gh release delete v0.1.2-task.23 --yes --cleanup-tag
-          if gh release view v0.1.2-task.23 >/dev/null 2>&1; then
-            echo "Obsolete release still exists."
-            exit 1
+          if [ "$new_version" = "v0.1.3-task.23" ] && gh release view v0.1.2-task.23 >/dev/null 2>&1; then
+            gh release delete v0.1.2-task.23 --yes --cleanup-tag
+            if gh release view v0.1.2-task.23 >/dev/null 2>&1; then
+              echo "Obsolete release still exists."
+              exit 1
+            fi
           fi
           gh release view "$new_version" --json isDraft,isPrerelease,assets,url >/dev/null
