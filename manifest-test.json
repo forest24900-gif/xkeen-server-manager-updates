@@ -4,9 +4,9 @@
   "product": "xkeen-server-manager",
   "channel": "test",
   "status": "published",
-  "version": "v0.1.12-test.8",
-  "published_at": "2026-12-02T16:47:30Z",
-  "release_url": "https://github.com/forest24900-gif/xkeen-server-manager-updates/releases/tag/v0.1.12-test.8",
+  "version": "v0.1.12-test.9",
+  "published_at": "2026-12-02T20:45:21Z",
+  "release_url": "https://github.com/forest24900-gif/xkeen-server-manager-updates/releases/tag/v0.1.12-test.9",
   "minimum_updater_version": "0.2.0",
   "compatibility": {
     "platform": "keenetic",
@@ -24,17 +24,17 @@
   },
   "packages": [
     {
-      "name": "XKeen-Server-Manager-v0.1.12-test.8.tar.gz",
+      "name": "XKeen-Server-Manager-v0.1.12-test.9.tar.gz",
       "component": "panel",
       "format": "tar.gz",
-      "url": "https://github.com/forest24900-gif/xkeen-server-manager-updates/releases/download/v0.1.12-test.8/XKeen-Server-Manager-v0.1.12-test.8.tar.gz",
-      "sha256": "bf909905b32b0daea205502f0f531d3023c6671a5eb92b610f46a7f22a802a8c",
-      "size_bytes": 584852
+      "url": "https://github.com/forest24900-gif/xkeen-server-manager-updates/releases/download/v0.1.12-test.9/XKeen-Server-Manager-v0.1.12-test.9.tar.gz",
+      "sha256": "4449569f911365bc0377b11bb2a7e208bde72c23bbe93cfa981176fa02d8eb39",
+      "size_bytes": 585105
     }
   ],
   "signature": {
     "algorithm": "Ed25519",
     "key_id": "owner",
-    "value": "W/+CV0uJ+dBFqJHEfquOBlJWkVjx4dnnJix879G/gVwXoH9FyX6W8IawFOFCpskgxB7wpL9tVVonPC2IGSNXAw=="
+    "value": "OdbJfs5ui5qbuRjCXgzfQ/AvZlbi59rbPWsp9zGtj/J/cLyz37A3x4phqQIRk30sl675vwlu68JaRiwyRtEnDg=="
   }
 }
