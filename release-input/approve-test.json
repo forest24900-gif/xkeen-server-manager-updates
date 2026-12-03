@@ -1,11 +1,11 @@
 {
-  "version": "v0.1.12-test.16",
+  "version": "v0.1.12-test.17",
   "channel": "test",
-  "source_commit": "218cbd3364da3bf7488546a552d8a938d5bb1d83",
-  "sha256": "2bf7c0570e3eb6fade4cf2f927f8c0975735d36734ce840176578790393b0943",
-  "size_bytes": 590613,
-  "notes_sha256": "11c34699479038537e9130b3cd2d0e416ff1fe0f3ff6c2010bc3b6a8c4dc4955",
+  "source_commit": "8e6d115aaf4229dde3bc41baf7c15dbf1161829f",
+  "sha256": "c116aebcf2d108085c556ba7bdac0401e0b2c9a28318baf70b68d52980a38276",
+  "size_bytes": 598406,
+  "notes_sha256": "b39bde26dbd5421d68510041ab8633325dc2cfeec83acfa5da64cf11243705b4",
   "approved_by": "forest24900-gif",
   "mode": "draft",
-  "approval_id": "task-028-test16-local-hardware-2026-12-03"
+  "approval_id": "task-028-test17-public-test-2026-12-03"
 }
