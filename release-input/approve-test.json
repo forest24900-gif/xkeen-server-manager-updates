@@ -1,7 +1,7 @@
 {
   "approved_by": "forest24900-gif",
   "channel": "test",
-  "mode": "draft",
+  "mode": "promote",
   "notes_sha256": "a4ce1c0b30a49c4c7fc4e4febd25ac28da10d45628dc2de519f4d97143c678d5",
   "sha256": "467c91edffaf789c3d81eca7e814448ddf15a4ee3b8e3fe1249e8f0f88b527a3",
   "size_bytes": 645491,
