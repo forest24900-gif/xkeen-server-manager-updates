@@ -1,10 +1,10 @@
 {
   "approved_by": "forest24900-gif",
   "channel": "test",
-  "mode": "promote",
-  "notes_sha256": "93bf30a96fe9488dc83dc0b0ca544cda3be4047df637e71d336b34988fe06952",
-  "sha256": "489416edc220f259dc3ee2803a5d978d75ca4e846ab4234d549207613814cae0",
-  "size_bytes": 646176,
-  "source_commit": "48696917e354455fec4018d3ea4d17da71896268",
-  "version": "v0.1.12-test.38"
+  "mode": "draft",
+  "notes_sha256": "8f2d767107b0232ef4334e7f77971e474fa3a89530ce570aba6381ebbf2e6759",
+  "sha256": "f299d1371bc3be9c78e89245043ae5f64ce8b504c8a0f60145042b74a56816d6",
+  "size_bytes": 646170,
+  "source_commit": "60799f46c555649f19edc1f8cfb2b857f517b392",
+  "version": "v0.1.12-test.39"
 }
