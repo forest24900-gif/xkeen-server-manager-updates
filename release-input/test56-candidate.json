@@ -1,0 +1,8 @@
+{
+  "version": "v0.1.13-test.56",
+  "channel": "test",
+  "source_commit": "58b8726eec68ea75b487b607e8a4da08e539fe1a",
+  "sha256": "52f1f15da863ca44149146d3cacd430054b0596944483588be7007491d152fcc",
+  "size_bytes": 720468,
+  "notes_sha256": "b0ce588de01cd2da1f6961285537a34d63a7056a173b8462437aeff043199fe9"
+}
