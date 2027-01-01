@@ -1,10 +1,10 @@
 {
-  "version": "v0.1.13-test.61.dev.10",
+  "version": "v0.1.13-test.61.dev.11",
   "channel": "test",
-  "source_commit": "775cefe5e25c06dae8a1b45b54ad04effd0796aa",
-  "sha256": "6e88171e303b385c17af35a6c13d89431fec9318436c1f3a9d4a516f409e5584",
-  "size_bytes": 799059,
-  "notes_sha256": "3dc8893fdcfdcdcefde15d9128162b799c3e6f701987a71ad94143c99b382da3",
-  "mode": "promote",
+  "source_commit": "c1bc75412f00cf3d923a8103a1e412ed1f65ea05",
+  "sha256": "4db7bce14550b9e70bcac60bf7f9c395755e581b7de324599aa892f2740e74a5",
+  "size_bytes": 803232,
+  "notes_sha256": "9c506e53cb1fb828bdd777342590120b874d99920b5ac7903464685567c1fed5",
+  "mode": "draft",
   "approved_by": "forest24900-gif"
 }
